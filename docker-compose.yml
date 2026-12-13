@@ -1,0 +1,74 @@
+name: fraudlens
+
+# Published ports bind to the loopback interface only (FRAUDLENS_BIND, default 127.0.0.1).
+# PostgreSQL is not published at all: the api and dashboard reach it on the compose network.
+# For a public demonstration, put a TLS reverse proxy in front of the dashboard and set
+# FRAUDLENS_MODE=demo; see docs/deployment.md. Secrets come from .env, never from this file.
+
+x-app-env: &app-env
+  FRAUDLENS_ENV: docker
+  FRAUDLENS_MODE: ${FRAUDLENS_MODE:-local}    # local = full workflow; demo = read-only public demo
+  FRAUDLENS_LOG_JSON: "true"
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: ${POSTGRES_DB:-fraudlens}
+  POSTGRES_USER: ${POSTGRES_USER:-fraudlens}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+  MLFLOW_TRACKING_URI: http://mlflow:5000
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-fraudlens}
+      POSTGRES_USER: ${POSTGRES_USER:-fraudlens}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    # no published port: reachable only by the other services. For psql from the host, use
+    # `docker compose exec postgres psql -U fraudlens fraudlens`.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+  mlflow:
+    build: .               # same image: mlflow is pinned in requirements.txt
+    user: root             # writes to the named volume
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:///mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+    volumes:
+      - mlflow:/mlflow
+    ports: ["127.0.0.1:5000:5000"]   # experiment tracking UI: this machine only, never public
+
+  api:
+    build: .
+    environment: *app-env
+    volumes:
+      - ./data:/app/data:ro
+      - ./models:/app/models:ro
+    ports: ["${FRAUDLENS_BIND:-127.0.0.1}:8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  dashboard:
+    build: .
+    command: ["streamlit", "run", "dashboard/app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    working_dir: /app
+    environment:
+      <<: *app-env
+      FRAUDLENS_API_URL: http://api:8000
+    volumes:
+      - ./data:/app/data:ro
+      - ./models:/app/models:ro
+      - ./reports:/app/reports      # saved evaluation/monitoring outputs; "Re-run monitoring" writes here
+      - ./docs:/app/docs:ro         # Model Lab shows the model card's limitations
+    ports: ["${FRAUDLENS_BIND:-127.0.0.1}:8501:8501"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  mlflow:
