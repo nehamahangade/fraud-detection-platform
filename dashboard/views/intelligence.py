@@ -449,13 +449,20 @@ def render() -> None:
     ui.restore(P)
     ui.page_header(
         "Fraud Intelligence",
-        "Where fraud concentrates in the labelled IEEE-CIS data. Patterns are associations, not causes.",
+        be.term(
+            "Where fraud concentrates in the labelled IEEE-CIS data. Patterns are associations, not causes."
+        ),
     )
     df = be.labelled_frame()
     if df is None:
+        lab = (
+            " The Model Lab still reports the saved evaluation results."
+            if be.report_json("model/summary.json")
+            else ""
+        )
         ui.note(
             "The labelled transaction data is not available in this deployment, so fraud patterns cannot be "
-            "shown here. The Model Lab still reports the saved evaluation results.",
+            "shown here." + lab,
             "crit",
         )
         return

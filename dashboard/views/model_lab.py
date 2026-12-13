@@ -131,9 +131,18 @@ def _headline(ctx) -> None:
             "the fraud rate. ROC-AUC is the chance that a randomly chosen fraud scores higher than a randomly "
             f"chosen legitimate transaction. At the review threshold, {t['precision']:.0%} of flagged "
             f"transactions were fraud (precision) and {t['recall']:.0%} of all frauds were flagged (recall). "
-            "Every figure comes from the labelled holdout; the Kaggle test set has no labels and is never used "
-            "to measure accuracy."
+            + be.term(
+                "Every figure comes from the labelled holdout; the Kaggle test set has no labels and is never used "
+                "to measure accuracy."
+            )
         )
+        if be.synthetic_demo():
+            ui.note(
+                "<b>Synthetic demo model.</b> These figures describe a model trained and evaluated on artificially "
+                "generated transactions in this demo. They are not the project's IEEE-CIS results, which are not "
+                "published.",
+                "warn",
+            )
         st.write("")
 
 
@@ -459,7 +468,12 @@ def _explainability() -> None:
     with c1:
         ui.section(
             "Feature importance",
-            "Average size of each input's effect on the score, on 20,000 holdout transactions.",
+            "Average size of each input's effect on the score, on "
+            + (
+                f"{n_rows:,} holdout transactions."
+                if (n_rows := (xs.get("sample") or {}).get("rows"))
+                else "holdout transactions."
+            ),
         )
         if gi is not None:
             st.session_state.setdefault(P + "topn", 15)

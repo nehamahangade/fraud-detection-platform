@@ -23,7 +23,12 @@ from fraud_detection.serving import event_reasons
 
 P = "op_"
 CFG = {"displayModeBar": False}
-WINDOW_LABEL = {"train": "Train", "validation": "Validation", "holdout": "Holdout", "test": "Kaggle test"}
+WINDOW_LABEL = {
+    "train": "Train",
+    "validation": "Validation",
+    "holdout": "Holdout",
+    "test": be.term("Kaggle test"),
+}
 WINDOW_COLOR = {
     "validation": ui.SERIES[0],
     "holdout": ui.SERIES[1],
@@ -151,7 +156,7 @@ def _system_details(ctx, eng) -> None:
         (
             "Monitoring checks",
             "Input drift, missing data, schema and new category values, score and alert-rate stability, "
-            "labelled performance (holdout only; the Kaggle test period has no labels)",
+            + be.term("labelled performance (holdout only; the Kaggle test period has no labels)"),
         ),
         ("Event intake", "Historical replay and file-based import. No live message broker is connected."),
     ]
@@ -236,7 +241,7 @@ def _attention(mon: dict | None, warn: list) -> None:
                 items.append(
                     (
                         "warn",
-                        "Kaggle test: values never seen in training in "
+                        be.term("Kaggle test: values never seen in training in ")
                         + ", ".join(
                             f"{ui.esc(_short_label(u['column']))} ({u['unseen_share']:.0%})" for u in hi[:4]
                         )
@@ -434,7 +439,7 @@ def _missing_tab() -> None:
     if int(mc_flag["flagged"].sum()):
         ui.note(
             f"<b>{int(mc_flag['flagged'].sum())} of {len(mc_flag)} raw columns</b> changed their missing share by "
-            "10 points or more in the Kaggle test period against training.",
+            + be.term("10 points or more in the Kaggle test period against training."),
             "warn",
         )
     with st.expander("Largest changes against training, by column"):
@@ -535,7 +540,8 @@ def _performance_tab(ctx) -> None:
     c1, c2 = st.columns([1.3, 1], gap="large")
     with c1, st.container(border=True):
         ui.section(
-            "Labelled performance per week", "Validation and holdout; the Kaggle test period has no labels."
+            "Labelled performance per week",
+            be.term("Validation and holdout; the Kaggle test period has no labels."),
         )
         if pw is not None:
             st.session_state.setdefault(P + "metric", "pr_auc")
@@ -617,12 +623,14 @@ def _performance_tab(ctx) -> None:
                 "warn",
             )
         st.caption(
-            "Kaggle test period: no labels exist, so its performance stays pending; only drift and score "
-            "monitoring apply there."
+            be.term(
+                "Kaggle test period: no labels exist, so its performance stays pending; only drift and score "
+                "monitoring apply there."
+            )
         )
 
 
-SOURCE_LABEL = {"replay": "Historical replay (Kaggle test)", "file": "File-based event import"}
+SOURCE_LABEL = {"replay": be.term("Historical replay (Kaggle test)"), "file": "File-based event import"}
 
 
 def _source(run_id: str) -> str:
@@ -644,7 +652,9 @@ def _batch_check(compared: int, max_diff) -> str:
 def _events_tab() -> None:
     ui.section(
         "Event processing",
-        "Transactions submitted one at a time, replayed from the Kaggle test period or imported from a file.",
+        be.term(
+            "Transactions submitted one at a time, replayed from the Kaggle test period or imported from a file."
+        ),
     )
     ev = be.event_runs()
     if ev.empty:
@@ -794,8 +804,10 @@ def _events_tab() -> None:
                 width="stretch",
             )
         st.caption(
-            "Replays feed real Kaggle-test transactions in time order through validation, scoring and logging. "
-            "They are historical data replayed, not live traffic. A message broker (such as Kafka) is not part "
+            be.term(
+                "Replays feed real Kaggle-test transactions in time order through validation, scoring and logging. "
+            )
+            + "They are historical data replayed, not live traffic. A message broker (such as Kafka) is not part "
             "of this build."
         )
 
@@ -803,7 +815,7 @@ def _events_tab() -> None:
 def _schema_tab() -> None:
     ui.section(
         "Data checks",
-        "Does the newest data (the Kaggle test file) match the structure the model was trained on?",
+        be.term("Does the newest data (the Kaggle test file) match the structure the model was trained on?"),
     )
     sc = be.report_json("monitoring/schema_check.json")
     if sc is None:

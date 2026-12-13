@@ -11,6 +11,7 @@ Nothing is substituted when a source is missing: the caller gets None and shows 
 from __future__ import annotations
 
 import json
+import os
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -41,9 +42,38 @@ from fraud_detection.serving.store import (
 )
 
 DAY = 86_400
+
+
+def synthetic_demo() -> bool:
+    """The hosted demo (dashboard/demo_app.py): every source is synthetic, built by fraud_detection.demo."""
+    return os.environ.get("FRAUDLENS_DEMO_DATA") == "synthetic"
+
+
+SYNTHETIC_NOTICE = (
+    "SYNTHETIC DEMO — All transactions, predictions, metrics and charts are artificially generated. "
+    "They are not IEEE-CIS competition results."
+)
+_SYNTHETIC_TERMS = (  # longest first; applied only in the synthetic demo
+    ("labelled IEEE-CIS data", "labelled synthetic demo data"),
+    ("real Kaggle-test transactions", "synthetic unlabelled test transactions"),
+    ("the Kaggle test file", "the synthetic unlabelled test file"),
+    ("real later transactions", "later synthetic transactions"),
+    ("the Kaggle test", "the unlabelled test"),
+    ("Kaggle test", "Unlabelled test"),
+)
+
+
+def term(text: str) -> str:
+    """Dataset wording for the current deployment: the synthetic demo never names the real data."""
+    if synthetic_demo():
+        for real, synthetic in _SYNTHETIC_TERMS:
+            text = text.replace(real, synthetic)
+    return text
+
+
 SCOPES = {
     "holdout": ("Holdout window", "labelled; never used for training or model choice"),
-    "test": ("Kaggle test period", "real later transactions; no labels exist"),
+    "test": (term("Kaggle test period"), term("real later transactions; no labels exist")),
     "live": ("API & event intake", "transactions first seen by the API"),
 }
 LABELLED = {"train", "validation", "holdout"}

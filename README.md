@@ -156,6 +156,17 @@ change is written to an audit trail. With `FRAUDLENS_MODE=demo` the store is ope
 the API never stores a score, and the editing controls are removed
 ([deployment.md](docs/deployment.md)).
 
+### Hosted demo (synthetic data)
+
+The competition data and the model trained on it cannot be redistributed, so the hosted demo runs
+on **synthetic data**: `dashboard/demo_app.py` generates artificial transactions in the same file
+layout, runs the project's own pipeline on them (profiling, model selection, SHAP explanations,
+batch scoring, monitoring, event replay) and opens the unchanged console read-only. Every page
+says that its transactions, predictions, metrics and charts are artificially generated; none of
+them are IEEE-CIS results, and the real data, model, database and reports are not part of the
+demo. To run it locally: `streamlit run dashboard/demo_app.py` (the first start takes about a
+minute).
+
 ## Monitoring and drift detection
 
 - **Input drift:** Population Stability Index for the most important inputs, per window and

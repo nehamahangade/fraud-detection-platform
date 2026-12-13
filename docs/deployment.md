@@ -58,6 +58,16 @@ FRAUDLENS_MODE=demo FRAUDLENS_DATABASE_URL=sqlite:///data/processed/fraudlens.db
   uvicorn api.main:app --port 8000
 ```
 
+## Hosted synthetic demo
+
+`dashboard/demo_app.py` is the entry point for hosting the console without any competition data,
+for example on Streamlit Community Cloud. On its first start it builds a synthetic dataset, a demo
+model trained only on that data, a transaction store and the saved reports in a temporary folder
+(`fraud_detection.demo.build`; about a minute locally), then runs the console in demo mode on
+them. Every page shows a synthetic-data notice. Its dependencies are listed in
+`dashboard/requirements.txt`, which the hosting service reads because it sits next to the entry
+point.
+
 ## Production database configuration (public demo)
 
 > **Data restrictions come first.** The transaction store holds rows of the Kaggle competition

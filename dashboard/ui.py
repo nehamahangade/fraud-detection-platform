@@ -118,6 +118,8 @@ section[data-testid="stSidebar"] {{ border-right: 1px solid {BORDER}; }}
 .fl-head .i span {{ color: {FAINT}; }}
 .fl-head .i .fl-demo {{ margin-left: 1rem; padding: .12rem .5rem; border: 1px solid {WARN}; color: {WARN};
     font-weight: 500; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; border-radius: 2px; }}
+.fl-synthetic {{ margin: -.2rem 0 1rem; padding: .55rem .8rem; border: 1px solid {WARN}; border-left-width: 4px;
+  color: {WARN}; font-size: .86rem; font-weight: 600; letter-spacing: .01em; }}
 .fl-head .t {{ font-family: {SERIF}; font-size: 31px; font-weight: 600; color: {STRONG}; line-height: 1.15;
     margin-top: .35rem; letter-spacing: -.005em; }}
 .fl-head .d {{ color: {MUTED}; font-size: 15px; margin-top: .45rem; max-width: 70ch; line-height: 1.55; }}
@@ -322,6 +324,8 @@ def page_header(title: str, description: str, scope: bool = False) -> None:
         f'<div class="t">{esc(title)}</div><div class="d">{esc(description)}</div></div>'
     )
     st.markdown(head, unsafe_allow_html=True)
+    if be.synthetic_demo():
+        st.markdown(f'<div class="fl-synthetic">{esc(be.SYNTHETIC_NOTICE)}</div>', unsafe_allow_html=True)
     if scope:
         scope_control()
 
@@ -346,7 +350,7 @@ def scope_control() -> None:
     if ss.get("scope") not in options:
         ss["scope"] = options[0]
     ss["scope_pick"] = ss["scope"]
-    short = {"holdout": "Holdout", "test": "Kaggle test", "live": "API intake"}
+    short = {"holdout": "Holdout", "test": be.term("Kaggle test"), "live": "API intake"}
     st.segmented_control(
         "Population",
         options,
