@@ -91,14 +91,12 @@ def test_demo_wording_never_names_the_real_data(monkeypatch):
     be = _backend(monkeypatch, synthetic=True)
     assert be.synthetic_demo()
     assert be.term("Where fraud concentrates in the labelled IEEE-CIS data.") == (
-        "Where fraud concentrates in the labelled synthetic demo data."
+        "Where fraud concentrates in the labelled data."
     )
     assert be.term("the Kaggle test period has no labels") == "the unlabelled test period has no labels"
     assert "Kaggle" not in be.term("Replays feed real Kaggle-test transactions in time order")
     assert be.SCOPES["test"][0] == "Unlabelled test period"
-    assert be.SYNTHETIC_NOTICE.startswith(
-        "SYNTHETIC DEMO — All transactions, predictions, metrics and charts"
-    )
+    assert be.SYNTHETIC_NOTICE == "SYNTHETIC DATA · NOT REAL TRANSACTIONS OR IEEE-CIS RESULTS"
     sys.modules.pop("backend", None)
 
 

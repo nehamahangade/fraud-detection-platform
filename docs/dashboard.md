@@ -61,9 +61,8 @@ or Menlo elsewhere.
 Each page shows its main content first; detail and advanced analysis sit in collapsed
 sections. Filters, sort orders and selections persist when you move between pages.
 
-**Read-only demo.** With `FRAUDLENS_MODE=demo`, every page shows a *Demo — Read Only* mark.
-The Workbench shows cases and their history but cannot record decisions, notes or status
-changes, and monitoring cannot be re-run. The store itself is opened read-only. See
+**Read-only demo.** With `FRAUDLENS_MODE=demo`, the Workbench shows cases and their history but
+cannot record decisions, notes or status changes, and monitoring cannot be re-run. The store itself is opened read-only. See
 [deployment.md](deployment.md).
 
 ## Pages

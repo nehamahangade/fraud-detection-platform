@@ -159,7 +159,7 @@ def test_demo_mode_workbench_is_read_only_but_shows_the_case(db_copy, monkeypatc
     assert not [b for b in at.button if b.label == "Save action"]
     assert not at.text_area  # no note field
     text = " ".join(m.value for m in at.markdown)
-    assert "Demo — Read Only" in text and "disabled in this public demo" in text
+    assert "Read-only: decisions, notes and status changes cannot be recorded here." in text
     assert "Case history" in text
     with sqlite3.connect(db_copy) as c:
         assert c.execute("SELECT COUNT(*) FROM case_events").fetchone()[0] == before
@@ -171,8 +171,10 @@ def test_demo_mode_every_view_renders_read_only(view, db_copy, monkeypatch):
     monkeypatch.setenv("FRAUDLENS_MODE", "demo")
     at = _app(view, db_copy, "holdout").run()
     assert not at.exception, [e.value for e in at.exception]
-    assert any("Demo — Read Only" in m.value for m in at.markdown)
-    assert not [b for b in at.button if b.label in ("Save action", "Re-run monitoring report")]
+    assert not [
+        b for b in at.button if b.label in ("Save action", "Re-run monitoring", "Re-run monitoring report")
+    ]
+    assert not at.text_area  # no note fields anywhere
 
 
 def test_event_processing_speaks_plainly(db_copy, monkeypatch):

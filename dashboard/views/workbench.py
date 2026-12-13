@@ -132,12 +132,7 @@ def _actions(rec: dict, ctx) -> None:
     tid = int(rec["transaction_id"])
     current = rec.get("case_status") or "new"
     if be.read_only():
-        ui.section("Decision", "Read-only demonstration.")
-        ui.note(
-            "Recording decisions, notes and status changes is disabled in this public demo. The case "
-            "status, decision and history are shown as recorded. Run FraudLens locally to use the full "
-            "investigation workflow."
-        )
+        ui.section("Decision", "Read-only: decisions, notes and status changes cannot be recorded here.")
         return
     ui.section("Decision", "Every change is written to the case's audit trail.")
     with st.form(f"frm_case_{tid}", clear_on_submit=True, border=False):

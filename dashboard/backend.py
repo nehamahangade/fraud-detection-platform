@@ -49,22 +49,23 @@ def synthetic_demo() -> bool:
     return os.environ.get("FRAUDLENS_DEMO_DATA") == "synthetic"
 
 
-SYNTHETIC_NOTICE = (
-    "SYNTHETIC DEMO — All transactions, predictions, metrics and charts are artificially generated. "
-    "They are not IEEE-CIS competition results."
-)
+SYNTHETIC_NOTICE = "SYNTHETIC DATA · NOT REAL TRANSACTIONS OR IEEE-CIS RESULTS"
 _SYNTHETIC_TERMS = (  # longest first; applied only in the synthetic demo
-    ("labelled IEEE-CIS data", "labelled synthetic demo data"),
-    ("real Kaggle-test transactions", "synthetic unlabelled test transactions"),
-    ("the Kaggle test file", "the synthetic unlabelled test file"),
-    ("real later transactions", "later synthetic transactions"),
+    ("labelled IEEE-CIS data", "labelled data"),
+    ("real Kaggle-test transactions", "unlabelled test transactions"),
+    ("the Kaggle test file", "the unlabelled test file"),
+    ("real later transactions", "later transactions"),
+    ("are masked by the data provider", "are anonymised codes"),
     ("the Kaggle test", "the unlabelled test"),
     ("Kaggle test", "Unlabelled test"),
 )
 
 
 def term(text: str) -> str:
-    """Dataset wording for the current deployment: the synthetic demo never names the real data."""
+    """Dataset wording for the current deployment: the synthetic demo never names the real data.
+
+    The demo states once per page, in the header, that its data is synthetic; other text stays neutral.
+    """
     if synthetic_demo():
         for real, synthetic in _SYNTHETIC_TERMS:
             text = text.replace(real, synthetic)

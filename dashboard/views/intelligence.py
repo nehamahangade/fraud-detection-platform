@@ -491,7 +491,7 @@ def render() -> None:
         ui.section("Fraud trend over time", "Weekly fraud rate; the band is the 95% interval.")
         st.plotly_chart(_weekly_fig(d), width="stretch", config=CFG)
     with c2, st.container(border=True):
-        ui.section("Fraud by product", "Product codes are masked by the data provider.")
+        ui.section("Fraud by product", be.term("Product codes are masked by the data provider."))
         t = rate_table(d, "ProductCD").sort_values("rate", ascending=False)
         st.plotly_chart(_rate_fig(t, "ProductCD", base, height=340), width="stretch", config=CFG)
 

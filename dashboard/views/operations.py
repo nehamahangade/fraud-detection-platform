@@ -172,14 +172,15 @@ def _monitoring_run() -> None:
         "Monitoring run",
         f"Last run {_age(be.report_mtime('monitoring/summary.json'))}.",
     )
+    if be.read_only():
+        st.caption("Re-running monitoring is disabled in this read-only deployment.")
+        return
     st.markdown(
         "Re-running recomputes the drift, missing-data, schema, score-stability and labelled-performance "
         "checks from the saved batch scores. It takes about 20 seconds and does not change the model or any "
         "score."
     )
-    if be.read_only():
-        ui.note("Re-running monitoring is disabled in the read-only demonstration.")
-    elif st.button("Re-run monitoring", icon=":material/play_arrow:"):
+    if st.button("Re-run monitoring", icon=":material/play_arrow:"):
         from fraud_detection.monitoring import run_monitoring
 
         with st.spinner("Running monitoring…"):

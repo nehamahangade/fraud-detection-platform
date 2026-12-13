@@ -75,8 +75,18 @@ def _dossier(ctx) -> None:
             ),
             ("Calibration", ui.esc(m.get("calibration", "—"))),
             ("Threshold", f"{ctx.threshold:.4f} (minimum hypothetical cost on validation)"),
-            ("Training window", f"{m['data']['windows']['train']['rows']:,} rows · days 1–120"),
+            ("Training window", _train_window(m["data"]["windows"]["train"])),
         ]
+    )
+    base = (m.get("holdout") or {}).get("base_rate")
+    st.write("")
+    st.markdown(
+        "**Reading the metrics.** PR-AUC (0 to 1) measures how well frauds are ranked above legitimate "
+        "transactions across all thresholds"
+        + (f"; a random ranking scores about {base:.3f} here, the fraud rate" if base else "")
+        + ". ROC-AUC is the chance that a random fraud scores above a random legitimate transaction. "
+        "Precision and recall are measured at the locked review threshold. "
+        + be.term("All figures come from the labelled holdout; the Kaggle test set has no labels.")
     )
     st.write("")
     st.markdown(
@@ -93,6 +103,15 @@ def _dossier(ctx) -> None:
             f"statistically tied, so the faster one was selected. Choice locked "
             f"{sel['locked_utc'][:19].replace('T', ' ')} UTC, before any holdout scoring."
         )
+
+
+def _train_window(w: dict) -> str:
+    days = (
+        f" · days {int(w['dt_min'] // 86_400)}–{int(w['dt_max'] // 86_400)}"
+        if w.get("dt_min") is not None and w.get("dt_max") is not None
+        else ""
+    )
+    return f"{w['rows']:,} rows{days}"
 
 
 #: How the classifier handled the class imbalance, in words.
@@ -123,27 +142,7 @@ def _headline(ctx) -> None:
             ("Recall", ui.pct(t.get("recall")), f"holdout at threshold {ctx.threshold:.3f}"),
         ]
     )
-    if t:
-        base = ho.get("base_rate", np.nan)
-        ui.note(
-            "<b>How to read these figures.</b> PR-AUC (0 to 1) measures how well the model ranks frauds above "
-            f"legitimate transactions across all thresholds; a random ranking would score about {base:.3f} here, "
-            "the fraud rate. ROC-AUC is the chance that a randomly chosen fraud scores higher than a randomly "
-            f"chosen legitimate transaction. At the review threshold, {t['precision']:.0%} of flagged "
-            f"transactions were fraud (precision) and {t['recall']:.0%} of all frauds were flagged (recall). "
-            + be.term(
-                "Every figure comes from the labelled holdout; the Kaggle test set has no labels and is never used "
-                "to measure accuracy."
-            )
-        )
-        if be.synthetic_demo():
-            ui.note(
-                "<b>Synthetic demo model.</b> These figures describe a model trained and evaluated on artificially "
-                "generated transactions in this demo. They are not the project's IEEE-CIS results, which are not "
-                "published.",
-                "warn",
-            )
-        st.write("")
+    st.write("")
 
 
 def _performance(ctx) -> None:
