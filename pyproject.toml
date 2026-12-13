@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fraud-detection"
+version = "0.1.0"
+description = "FraudLens: end-to-end fraud detection and risk intelligence on IEEE-CIS"
+requires-python = ">=3.11"
+readme = "README.md"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "requires_data: needs the real IEEE-CIS files in data/raw (skipped with a stated reason when absent)",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI dependency/parameter declarations are evaluated per request, not once
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
+
+[tool.ruff.lint.per-file-ignores]
+# markdown table rows in the report template read better unwrapped
+"src/fraud_detection/models/report.py" = ["E501"]
+"src/fraud_detection/explainability/run_explain.py" = ["E501"]
+"dashboard/*" = ["E501"]  # interface copy and Plotly hover templates
+"dashboard/views/*" = ["E501"]

@@ -1,0 +1,63 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+.ipynb_checkpoints/
+
+# Environment and secrets (the documented template .env.example stays tracked)
+.env
+.env.*
+!.env.example
+kaggle.json
+*.pem
+*.key
+credentials*.json
+secrets*.json
+
+# Data: Kaggle files and everything derived from them stay local
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# Model artifacts, checkpoints and tracking stores
+models/*
+!models/.gitkeep
+*.joblib
+*.pkl
+*.pickle
+mlruns/
+mlartifacts/
+mlflow.db
+
+# Run logs
+*.log
+
+# Generated reports, figures and screenshots. Everything under reports/ is produced from the
+# Kaggle competition data and stays local; only reports/README.md and the figures folder
+# placeholder are tracked.
+reports/*
+!reports/README.md
+!reports/figures/
+reports/figures/*
+!reports/figures/.gitkeep
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/

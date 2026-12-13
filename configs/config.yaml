@@ -1,0 +1,51 @@
+# FraudLens project configuration.
+# Values here are defaults; environment variables (see .env.example) override paths and services.
+
+project:
+  name: FraudLens
+  random_seed: 42
+
+data:
+  raw_files:
+    train_transaction: train_transaction.csv
+    train_identity: train_identity.csv
+    test_transaction: test_transaction.csv
+    test_identity: test_identity.csv
+    sample_submission: sample_submission.csv
+  id_column: TransactionID
+  target_column: isFraud
+  time_column: TransactionDT        # seconds from an undisclosed reference point
+  # The competition does not publish the reference date. 2017-12-01 is a widely used
+  # community assumption, used ONLY for readable calendar features and plots, never as fact.
+  assumed_reference_date: "2017-12-01"
+
+validation:
+  # Time-aware split on TransactionDT: train -> validation -> holdout, in time order.
+  # Fractions are of the labelled training file, ordered by TransactionDT.
+  strategy: temporal
+  train_fraction: 0.70
+  validation_fraction: 0.15
+  holdout_fraction: 0.15
+  # Gap (days) between consecutive windows to reduce leakage through slowly changing entities.
+  gap_days: 0
+
+evaluation:
+  primary_metric: pr_auc            # fraud is ~3.5% of labelled rows; PR-AUC is primary
+  # Cost assumptions for cost-sensitive evaluation are HYPOTHETICAL placeholders, NOT business
+  # figures. They must be stated as assumptions wherever results using them are shown, and no
+  # result may be described as a financial saving.
+  cost_assumptions:
+    missed_fraud_cost: "transaction_amount"   # a missed fraud is assumed to lose its full amount
+    alert_cost: 10.0                            # assumed review/friction cost per alert (fraud or not)
+    alert_cost_sensitivity: [2, 5, 10, 25, 50, 100]
+
+# Pre-declared selection rules (Phase 3). Written before any model was trained.
+selection:
+  # 1. Highest validation PR-AUC wins; any candidate whose validation PR-AUC is >= the lower
+  #    bound of the leader's 95% bootstrap CI is "statistically tied"; among tied candidates
+  #    the one with the lowest inference time is selected.
+  bootstrap_resamples: 200
+  # 2. Calibration: fit each method on the first half of validation (time order), compare
+  #    Brier score on the second half, pick the lowest; refit the winner on all of validation.
+  # 3. Threshold: minimise hypothetical cost on validation at the base alert_cost.
+  threshold_policy: min_cost

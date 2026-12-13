@@ -1,0 +1,21 @@
+# Keep the build context small and free of data and secrets.
+# The image copies only the folders named in the Dockerfile; data and models are mounted at run time.
+.git
+.venv
+venv
+.env
+.env.*
+!.env.example
+data
+models
+mlruns
+mlartifacts
+reports
+notebooks
+tests
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.coverage
+*.log
+.DS_Store
