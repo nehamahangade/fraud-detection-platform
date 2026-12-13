@@ -449,9 +449,7 @@ def render() -> None:
     ui.restore(P)
     ui.page_header(
         "Fraud Intelligence",
-        be.term(
-            "Where fraud concentrates in the labelled IEEE-CIS data. Patterns are associations, not causes."
-        ),
+        "Where fraud concentrates. Patterns are associations, not causes.",
     )
     df = be.labelled_frame()
     if df is None:
@@ -515,10 +513,7 @@ def render() -> None:
         t = rate_table(d, dim, min_count=500, top_n=8)
         t = t[t["n"] >= 500].sort_values("rate", ascending=False)
         st.plotly_chart(_rate_fig(t, dim, base, height=290), width="stretch", config=CFG)
-    st.caption(
-        "Bars show the fraud rate with its 95% interval; the dotted line is the overall rate of this selection. "
-        "Device fields exist only where an identity record does, which varies by product."
-    )
+    st.caption("Bars: fraud rate with 95% interval · dotted line: overall rate of this selection.")
 
     with st.expander(
         "More analysis: any segment, hour of day, amount distribution, missing data, model indicators"

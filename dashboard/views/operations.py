@@ -86,8 +86,7 @@ def _health(ctx, eng, mon: dict | None) -> list[tuple[str, str]]:
         warn.append(
             (
                 "warn",
-                "The scoring API is not running. The dashboard scores and explains transactions in-process "
-                "with the same code, so results are unchanged.",
+                "Scoring API offline: scoring runs in-process with the same code.",
             )
         )
     if eng is not None:
@@ -231,8 +230,7 @@ def _attention(mon: dict | None, warn: list) -> None:
                 items.append(
                     (
                         "info",
-                        f"{WINDOW_LABEL[w]}: accuracy cannot be measured yet, because no fraud labels exist for "
-                        "this period.",
+                        f"{WINDOW_LABEL[w]}: no fraud labels yet, so accuracy cannot be measured.",
                     )
                 )
         sc = be.report_json("monitoring/schema_check.json")
@@ -342,11 +340,7 @@ def _drift_tab(mon: dict) -> None:
             unsafe_allow_html=True,
         )
         st.write("")
-        st.caption(
-            "The Population Stability Index (PSI) measures how far an input's distribution has moved from "
-            "training: stable below 0.10, moderate from 0.10, major from 0.25. Drift means the inputs look "
-            "different; it does not by itself mean the model got worse. That needs labels (Labelled performance)."
-        )
+        st.caption("PSI against training: stable < 0.10 · moderate 0.10–0.25 · major ≥ 0.25.")
     with st.expander("Week-by-week drift and the full input table"):
         if wk is not None:
             ww = wk[wk["window"] == w]
@@ -618,17 +612,7 @@ def _performance_tab(ctx) -> None:
                 "warn",
             )
         else:
-            ui.note(
-                "No labels have matured yet at this day and delay. Status: <b>awaiting labels</b>; no "
-                "performance figure is shown rather than an estimate.",
-                "warn",
-            )
-        st.caption(
-            be.term(
-                "Kaggle test period: no labels exist, so its performance stays pending; only drift and score "
-                "monitoring apply there."
-            )
-        )
+            ui.note("No labels have matured yet at this day and delay: <b>awaiting labels</b>.", "warn")
 
 
 SOURCE_LABEL = {"replay": be.term("Historical replay (Kaggle test)"), "file": "File-based event import"}
@@ -686,11 +670,6 @@ def _events_tab() -> None:
             ),
         ],
         cols=3,
-    )
-    st.caption(
-        "A rejected event failed validation (unreadable, or a missing or invalid field) and was never scored. "
-        "A processing failure passed validation but could not be scored or saved. Batch consistency compares "
-        "each processed event's score with the stored batch score for the same transaction."
     )
 
     ui.section("Processing history", "Most recent run first. Times are UTC.")
@@ -828,11 +807,7 @@ def _schema_tab() -> None:
         len(sc["type_mismatches"]),
     )
     if sc["ok"]:
-        ui.note(
-            "<b>Structure check passed.</b> Every expected column is present, there are no unexpected columns, "
-            "and every value can be read as the type used in training.",
-            "ok",
-        )
+        ui.note("<b>Structure check passed.</b> Columns and value types match training.", "ok")
     else:
         ui.note(
             f"<b>Structure check failed.</b> {_plural(n_miss, 'missing column')}, "
@@ -873,10 +848,6 @@ def _schema_tab() -> None:
             yaxis=dict(tickfont=dict(size=13, color=ui.TEXT, family=ui.SANS)),
         )
         st.plotly_chart(ui.style(fig, max(240, 30 * len(shown) + 80)), width="stretch", config=CFG)
-    st.caption(
-        "New values are treated as unknown by the feature pipeline, so the model cannot use what is new about "
-        "them. New browser and operating-system versions are expected over time; learning them needs a refit."
-    )
     with st.expander("Technical details: every category field checked"):
         st.dataframe(
             u.sort_values("unseen_share", ascending=False)[
@@ -910,7 +881,7 @@ def render() -> None:
     with h[0]:
         ui.page_header(
             "Model Operations",
-            "Service health, data drift and prediction stability, from live checks and saved monitoring runs.",
+            "Service health, data drift and prediction stability.",
         )
     if h[1].button("Re-check services", icon=":material/network_check:", width="stretch"):
         be.api_health.clear()

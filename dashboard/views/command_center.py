@@ -177,8 +177,7 @@ def render() -> None:
         return
     ui.page_header(
         "Command Center",
-        "The alert load and where to look first. Scores are model estimates that prioritise review, "
-        "not findings of fraud.",
+        "The alert load and where to look first.",
         scope=True,
     )
     ds = be.daily_summary(ctx.scope, ctx.version)

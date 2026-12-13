@@ -138,9 +138,7 @@ def _detail(ctx) -> None:
     rec = be.transaction_record(tid, ctx.version) if tid else None
     if rec is None:
         ui.section("Transaction detail")
-        st.caption(
-            "Select a row, or search for an ID, to see the model's estimate and the reasons behind it."
-        )
+        st.caption("Select a row or search for an ID.")
         return
     ui.section(f"Transaction {int(rec['transaction_id'])}")
     cp.score_block(rec["fraud_probability"], rec["risk_band"], rec["is_flagged"], ctx.threshold)
@@ -173,7 +171,7 @@ def render() -> None:
     ui.restore(P)
     ui.page_header(
         "Transaction Explorer",
-        "Find any scored transaction, then select it to see the model's estimate and why.",
+        "Every scored transaction, its risk estimate and the reasons behind it.",
         scope=True,
     )
     facets = be.scope_facets(ctx.scope, ctx.version)

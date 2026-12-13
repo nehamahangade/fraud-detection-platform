@@ -194,8 +194,7 @@ def render() -> None:
     ui.restore(P)
     ui.page_header(
         "Investigation Workbench",
-        "One case at a time: read the model's reasons, check the transaction, record your decision. "
-        "A risk estimate is a reason to look, not proof of fraud.",
+        "One case at a time: the model's reasons, the transaction and its history.",
         scope=True,
     )
     tid = st.session_state.get("tid")
@@ -203,7 +202,7 @@ def render() -> None:
     with st.expander("Alert queue" + ("" if rec is None else " · choose another case"), expanded=rec is None):
         _queue(ctx)
     if rec is None:
-        ui.note("Select an alert from the queue above, or open one from the Command Center or Explorer.")
+        st.caption("Select an alert from the queue.")
         ui.remember(P)
         return
 

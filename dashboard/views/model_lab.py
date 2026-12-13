@@ -87,6 +87,11 @@ def _dossier(ctx) -> None:
         + ". ROC-AUC is the chance that a random fraud scores above a random legitimate transaction. "
         "Precision and recall are measured at the locked review threshold. "
         + be.term("All figures come from the labelled holdout; the Kaggle test set has no labels.")
+        + "\n\n**Calibration** maps raw model output to probabilities (a score of 10% means about 10 frauds "
+        "per 100 such transactions); it does not change the ranking, so PR-AUC and ROC-AUC are unaffected."
+        "\n\n**SHAP** splits each score into one contribution per input, adding up exactly to the score. "
+        "Importance is the average size of those contributions: it shows reliance, not direction or cause. "
+        "Anonymized inputs keep neutral names because their business meaning is not disclosed."
     )
     st.write("")
     st.markdown(
@@ -362,11 +367,6 @@ def _calibration(ctx) -> None:
             st.plotly_chart(ui.style(fig, 360), width="stretch", config=CFG)
     with c2:
         ui.section("Calibration method", "Fitted on the first half of validation, compared on the second.")
-        st.markdown(
-            "Calibration adjusts the raw model output so that a score of, say, 10% corresponds to roughly 10 "
-            "frauds in every 100 transactions given that score. It changes the probabilities, not the order "
-            "of the transactions, so PR-AUC and ROC-AUC are unaffected."
-        )
         st.caption(
             f"Method chosen: {hs.get('calibration_method', '—')}. Holdout PR-AUC after calibration: "
             f"{hs.get('pr_auc_after_calibration', np.nan):.4f}. Each point groups transactions with similar "
@@ -495,31 +495,17 @@ def _explainability() -> None:
             )
             st.plotly_chart(ui.style(fig, 28 * n + 80), width="stretch", config=CFG)
     with c2:
-        ui.section("How to read the explanations")
-        st.markdown(
-            "SHAP splits each score into one contribution per input: how much that input pushed this "
-            "transaction's score up or down compared with the average transaction. The contributions add "
-            "up exactly to the score.\n\n"
-            "Importance is the average size of those pushes, so it shows which inputs the model relies on "
-            "most. It does not show direction, and it is not evidence that an input causes fraud.\n\n"
-            "Many inputs are anonymized by the data provider. They keep a neutral name such as "
-            "*Anonymized Transaction Signal 13*; their business meaning is not known."
-        )
+        ui.section("SHAP summary and dependence", "Right of centre raises the score.")
+        figs = [("shap_summary_beeswarm.png", "Beeswarm"), ("shap_dependence.png", "Dependence")]
+        tabs = st.tabs([n for _, n in figs])
+        for tab, (f, _) in zip(tabs, figs, strict=True):
+            with tab:
+                p = be.figure_path(f)
+                st.image(str(p), width="stretch") if p else st.caption("Figure not available.")
         st.caption(
-            f"Check: contributions add up to each score within {xs.get('additivity_max_error', np.nan):.1e}, and "
-            "the standard shap package gives the same values."
+            f"Contributions add up to each score within {xs.get('additivity_max_error', np.nan):.1e}; "
+            "the shap package gives the same values."
         )
-    ui.section(
-        "SHAP summary and dependence",
-        "Beeswarm: one dot per transaction and input; right of centre raises the score. "
-        "Dependence: how an input's value relates to its effect.",
-    )
-    figs = [("shap_summary_beeswarm.png", "Beeswarm"), ("shap_dependence.png", "Dependence")]
-    tabs = st.tabs([n for _, n in figs])
-    for tab, (f, _) in zip(tabs, figs, strict=True):
-        with tab:
-            p = be.figure_path(f)
-            st.image(str(p), width="stretch") if p else st.caption("Figure not available.")
     if gi is not None:
         with st.expander("Technical names: display label and original model input"):
             _technical_names(gi, xs)
@@ -712,8 +698,7 @@ def render() -> None:
     ui.restore(P)
     ui.page_header(
         "Model Lab",
-        "How well the selected model performs. Validation drove every choice; the holdout was scored once, "
-        "after the choice was locked.",
+        "How the selected model performs on the locked holdout window.",
     )
     _headline(ctx)
     tabs = st.tabs(["Performance", "Calibration", "Feature importance & SHAP", "Details"])
